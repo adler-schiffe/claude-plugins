@@ -4,7 +4,7 @@ Marketplace `adler-schiffe` mit dem Plugin `adler`. Das Plugin verbindet Claude 
 
 ## Installation für Kollegen
 
-Die Schritt-für-Schritt-Anleitung steht im Handbuch: <https://platform.app.adler-schiffe.de/guide#einrichtung>. Kurz:
+Die Schritt-für-Schritt-Anleitung steht im Handbuch: <https://platform.app.adler-schiffe.de/handbook/setup>. Kurz:
 
 1. Token erzeugen: <https://platform.app.adler-schiffe.de/tokens> (Login mit Authentik, Gruppe `platform_developer`). Er wird nur einmal angezeigt.
 2. In Claude Code:

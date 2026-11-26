@@ -1,6 +1,6 @@
 ---
 name: adler-problem
-description: Klärt Probleme mit einer App auf der Adler-Plattform mit app_status und app_logs, versucht selbst eine Lösung und eröffnet sonst eine Hilfe-Anfrage an Felix (hilfe_anfordern, Antworten mit hilfe_antworten). Verwenden, wenn eine App nicht läuft oder sich falsch verhält, z. B. „geht nicht“, „funktioniert nicht“, „Fehler“, „App startet nicht“, „503“, „Anmeldung geht nicht“, „wartet auf Schlüssel“, „Felix fragen“, „Hilfe“, „hat Felix geantwortet?“.
+description: Klärt Probleme mit einer App auf der Adler-Plattform mit app_diagnose (danach app_logs), versucht selbst eine Lösung und eröffnet sonst eine Hilfe-Anfrage an Felix (hilfe_anfordern, Antworten mit hilfe_antworten). Verwenden, wenn eine App nicht läuft oder sich falsch verhält, z. B. „geht nicht“, „funktioniert nicht“, „Fehler“, „App startet nicht“, „503“, „Anmeldung geht nicht“, „wartet auf Schlüssel“, „Felix fragen“, „Hilfe“, „hat Felix geantwortet?“.
 ---
 
 # Problem mit einer App klären
@@ -9,13 +9,23 @@ Erst nachsehen, dann erklären, dann selbst lösen. Erst wenn das nicht klappt, 
 
 Welche App? Wenn unklar: `meine_apps` aufrufen (keine Eingabe) und nachfragen. Scheitern die Werkzeuge mit 401 oder fehlen sie: Skill `adler-onboarding`.
 
-## 1. Status
+## 1. Diagnose
 
-Werkzeug `app_status` mit `app` = App-Name. Die Antwort zeigt Plattform-Status (`DatenbankBereit`, `SSOBereit`, `SecretBereit`, `Konflikt`), fehlende Schlüssel, Release mit Version, Pods mit Neustarts und letzte Events.
+Werkzeug `app_diagnose` mit `app` = App-Name, immer als Erstes. Die Antwort enthält:
+
+- ein Kurzurteil,
+- die Ursachen mit Erklärung (Plattform-Status, Auslieferung),
+- Pods und Warnungen,
+- fehlende Schlüssel mit Beschreibung,
+- Fehlerzeilen aus den letzten 15 Minuten,
+- offene Hilfe-Anfragen,
+- und unter **Nächste Schritte**, was zu tun ist.
+
+Erkläre das dem Kollegen und arbeite die nächsten Schritte ab. Fehlt `app_diagnose`, ist die Plattform älter. Dann nimm `app_status`, das Status, Release, Pods und Events zeigt.
 
 ## 2. Logs
 
-Werkzeug `app_logs` mit:
+Reichen die Fehlerzeilen aus der Diagnose nicht, nimm das Werkzeug `app_logs` mit:
 
 - `app`: App-Name
 - `zeitraum`: `15m`, `1h` (Standard), `6h` oder `24h`. Mit `1h` beginnen, bei Bedarf größer.
@@ -29,7 +39,7 @@ Secret-Werte sind in den Logs schon durch `***` ersetzt. Versuche nie, sie herau
 |---|---|---|
 | Release „noch nicht deployt“, keine Version, keine Pods | Normal vor dem ersten Release. Ein neues Repo hat nur den „Initial commit“, der nichts deployt. | Kein Problem. Erste Änderung mit PR-Titel `feat:` oder `fix:` ausliefern (Skill `adler-aenderung-ausliefern`). Kein `hilfe_anfordern`. |
 | Plattform-Status „noch nicht bearbeitet“ oder `app_status` meldet, die App gibt es nicht | Felix hat den Cluster-PR noch nicht genehmigt. | Abwarten. Felix sieht den PR im Portal. |
-| „wartet auf Schlüssel (…)“ / fehlende Schlüssel | Felix hat den Wert noch nicht eingetragen. | Ist der Schlüssel schon angemeldet: abwarten, Felix trägt ihn ein. Fehlt ein Schlüssel ganz: `schluessel_anfordern` mit `app`, `name` (`[A-Z][A-Z0-9_]*`, nicht reserviert) und `beschreibung`. Nie nach dem Wert fragen. |
+| „wartet auf Schlüssel (…)“ / fehlende Schlüssel | Der Wert fehlt noch. | Legt die App den Wert selbst fest (Verschlüsselungsschlüssel, Signaturgeheimnis, internes Token): `schluessel_generieren` mit `app` und `name`. Die Plattform erzeugt und setzt ihn, niemand sieht ihn. Ist es ein Zugang zu einem fremden Dienst (API-Key, Passwort): abwarten, Felix trägt ihn ein. Fehlt ein Schlüssel ganz: `schluessel_anfordern` mit `app`, `name` (`[A-Z][A-Z0-9_]*`, nicht reserviert) und `beschreibung`. Nie nach dem Wert fragen. |
 | Seite zeigt 503 „Die Anmeldung ist für diese App noch nicht eingerichtet“ | Login (SSO) fehlt. | `app_status` prüfen: Ist `SSOBereit` nicht `True`, `hilfe_anfordern`. Das kann nur Felix lösen. |
 | Neue Version startet nicht, Logs zeigen Fehler von `migrate` | Datenbank-Migration fehlgeschlagen. Die alte Version läuft weiter. | `app_logs` mit `suchtext` `migrate` lesen. Meist ein Fehler in der Migration: lokal nachstellen, korrigieren, als `fix:` ausliefern. |
 | Pods mit vielen Neustarts, Fehler in den Logs | Fehler im Code oder fehlende Einstellung. | Ursache aus den Logs erklären, lokal nachstellen, Code-Fix über Skill `adler-aenderung-ausliefern`. |
@@ -47,7 +57,7 @@ Erst nach erfolglosen eigenen Versuchen oder wenn laut Tabelle nur Felix helfen 
 
 - `app`: App-Name
 - `titel`: kurz und konkret, z. B. „SSOBereit bleibt False“ (höchstens 200 Zeichen)
-- `beschreibung`: was nicht geht, seit wann, passende Zeilen aus `app_status` und `app_logs` (ohne Secret-Werte)
+- `beschreibung`: was nicht geht, seit wann, passende Zeilen aus `app_diagnose` und `app_logs` (ohne Secret-Werte)
 - `versucht`: was schon versucht wurde und was dabei herauskam
 
 Das Werkzeug legt ein Issue mit Label `needs-admin` im Repo der App an. Gib dem Kollegen den Link. Felix muss nicht zusätzlich angeschrieben werden.
