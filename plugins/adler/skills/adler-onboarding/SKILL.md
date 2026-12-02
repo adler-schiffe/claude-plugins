@@ -1,6 +1,6 @@
 ---
 name: adler-onboarding
-description: Richtet den Rechner eines Kollegen für die Adler-Plattform ein (Git, GitHub CLI, GitHub-Login, Org adler-schiffe, Bun, Docker, Ordner ~/Apps, MCP-Token im Plugin, MCP-Verbindung) und prüft, was fehlt. Verwenden, wenn ein Kollege neu startet oder etwas mit dem Zugang nicht geht, z. B. „Richte mich für die Adler-Plattform ein“, „einrichten“, „Onboarding“, „ich bin neu“, „MCP geht nicht“, „401“, „Token“, „adler-Werkzeuge fehlen“, „kein Zugriff“, „bitte Onboarding bei Felix abschließen“.
+description: Richtet den Rechner eines Kollegen für die Adler-Plattform ein (Git, GitHub CLI, GitHub-Login, Org adler-schiffe, Bun, Docker, Ordner ~/Apps, Anmeldung des Plugins an Eagle-AI, MCP-Verbindung) und prüft, was fehlt. Verwenden, wenn ein Kollege neu startet oder etwas mit dem Zugang nicht geht, z. B. „Richte mich für die Adler-Plattform ein“, „einrichten“, „Onboarding“, „ich bin neu“, „MCP geht nicht“, „401“, „Anmeldung“, „Token“, „adler-Werkzeuge fehlen“, „kein Zugriff“, „bitte Onboarding bei Felix abschließen“.
 ---
 
 # Adler-Plattform einrichten
@@ -9,7 +9,7 @@ Du richtest den Rechner eines Kollegen ein, der kein Entwickler ist. Grundregel:
 
 - Fenster und Abfragen des Betriebssystems bestätigen (Windows: „Ja“ bei der Benutzerkontensteuerung, macOS: Dialoge und Passwort).
 - Den Code, den du ihm nennst, im Browser auf github.com eingeben.
-- Den MCP-Token im Browser erzeugen und in das verdeckte Feld von Claude Code einfügen.
+- Das Plugin einmal im Browser bei Eagle-AI anmelden (Adler-Login, Zustimmung).
 - Claude Code neu starten, wenn du darum bittest.
 
 Sprich einfach und freundlich, ohne Fachwörter. Sag vor jedem Schritt in einem Satz, was du tust und warum, und frag vor jeder Installation kurz: „Darf ich … installieren?“ Prüfe immer zuerst, ob etwas schon da ist, und überspringe es dann. So kann der Kollege den Skill jederzeit neu starten, z. B. nach einem Neustart von Claude Code, und es geht dort weiter, wo es aufgehört hat.
@@ -131,45 +131,34 @@ Lege den Ordner `~/Apps` an, falls er fehlt. Dort landen später alle Apps.
 - **macOS:** `mkdir -p ~/Apps`
 - **Windows:** `New-Item -ItemType Directory -Force "$HOME\Apps"`
 
-## 7. MCP-Token im Plugin
+## 7. Plugin bei Eagle-AI anmelden
 
-Der Token steckt in der Einstellung `mcp_token` des Plugins `adler`. Claude Code speichert ihn im sicheren Speicher des Betriebssystems. Prüfe nur, ob er gesetzt ist:
+Das Plugin `adler` spricht mit der Plattform in Eagle-AI (`https://adler-ai.app.adler-schiffe.de/api/platform/mcp`). Es gibt keinen Token mehr zum Kopieren: Claude Code meldet sich einmal im Browser an und merkt sich das.
 
-```sh
-claude plugin configure adler@adler-schiffe
-```
+Erkläre:
 
-Der Befehl zeigt nur, welche Einstellungen gesetzt sind, nie den Wert. Ist `mcp_token` gesetzt, weiter mit Schritt 8.
+1. „Tippe hier in Claude Code `/mcp` und Enter. Wähle `plugin:adler:adler` und dann ‚Authenticate‘.“
+2. „Es öffnet sich der Browser. Melde dich mit deinem Adler-Login an und stimme zu. Danach kannst du den Tab schließen.“
+3. Steht dort schon „connected“, ist nichts zu tun.
 
-Fehlt er, erkläre:
+Den Befehl `/mcp` tippt der Kollege selbst, du kannst ihn nicht ausführen.
 
-1. Öffne <https://platform.app.adler-schiffe.de/tokens> für den Kollegen (macOS `open …`, Windows `Start-Process …`). Er meldet sich mit dem Adler-Login an, gibt eine Bezeichnung ein (z. B. „Laptop“) und klickt auf „Token erstellen“. Der Token wird nur einmal angezeigt.
-   - Meldung „GitHub-Login fehlt in Authentik, bitte Felix fragen“: Das kann nur Felix (Attribut `github` am Benutzer).
-   - Kein Zugriff auf die Seite: Die Gruppe `platform_developer` fehlt. Das kann nur Felix.
-2. „Kopiere den Token. Tippe hier in Claude Code `/plugin configure adler@adler-schiffe` und Enter. Es öffnet sich ein Feld ‚MCP-Token‘. Füge den Token dort ein und drücke Enter. Das Feld ist verdeckt, du siehst nur Sternchen.“
-3. „Danach bitte Claude Code neu starten: `/exit`, dann `claude`, und noch einmal ‚Richte mich für die Adler-Plattform ein.‘“
-
-Den Befehl `/plugin configure` tippt der Kollege selbst, du kannst ihn nicht ausführen.
-
-Der Token kommt **nie** in den Chat. Bietet der Kollege an, ihn in den Chat zu kopieren, lehne ab und verweise auf `/plugin configure adler@adler-schiffe`. Ist er doch im Chat gelandet: Der Kollege löscht ihn unter `/tokens`, erzeugt einen neuen und trägt ihn per `/plugin configure adler@adler-schiffe` ein.
-
-Der Token merkt sich Gruppen und GitHub-Login zum Zeitpunkt der Erstellung. Hat Felix danach etwas geändert (Gruppe `platform_developer`, Attribut `github`), braucht der Kollege einen neuen Token, eingetragen wie oben.
+Hatte der Kollege das Plugin früher mit einem Token (alte Plattform): Plugin aktualisieren (`/plugin marketplace update adler-schiffe`, dann Claude Code neu starten) und wie oben anmelden. Der alte Token wird nicht mehr gebraucht.
 
 ## 8. MCP-Verbindung
 
 Rufe das Werkzeug `meine_apps` des MCP-Servers `adler` auf (keine Eingabe).
 
 - Antwort ist eine Liste oder „Du hast noch keine Apps.“: Die Verbindung steht.
-- 401 oder „nicht angemeldet“: Der Token fehlt, ist falsch oder gelöscht. Neuen Token unter `/tokens` erzeugen und per `/plugin configure adler@adler-schiffe` eintragen, dann Claude Code neu starten (Schritt 7).
-- „Dafür fehlt dir die Berechtigung (Gruppe platform_developer)“: Das kann nur Felix. Danach braucht der Kollege einen neuen Token.
-- Das Werkzeug gibt es gar nicht: Das Plugin `adler` ist nicht installiert oder der Server ist nicht verbunden. Der Kollege tippt `/mcp` und schaut, ob `plugin:adler:adler` verbunden ist. Sonst installiert er das Plugin: `/plugin marketplace add adler-schiffe/claude-plugins`, dann `/plugin install adler@adler-schiffe` (fragt nach dem Token), dann Neustart.
+- 401, „nicht angemeldet“ oder „needs authentication“: Anmeldung fehlt oder ist abgelaufen. Schritt 7 wiederholen.
+- Keine Berechtigung (403, „Dafür fehlt dir die Berechtigung“): Dem Kollegen fehlt in Eagle-AI das Recht „Entwickelt Apps“. Das kann nur Felix.
+- Das Werkzeug gibt es gar nicht: Das Plugin `adler` ist nicht installiert oder der Server ist nicht verbunden. Der Kollege tippt `/mcp` und schaut, ob `plugin:adler:adler` verbunden ist. Sonst installiert er das Plugin: `/plugin marketplace add adler-schiffe/claude-plugins`, dann `/plugin install adler@adler-schiffe`, dann Neustart und Schritt 7.
 - Fehler beim Hinzufügen des Marketplace `adler-schiffe/claude-plugins` (Repo nicht gefunden): Der Kollege hat keinen Lesezugriff auf das Repo. Das kann nur Felix.
 
 ## Was nur Felix kann
 
 - Einladung in die GitHub-Org `adler-schiffe`
-- Gruppe `platform_developer` in Authentik
-- Attribut `github` (GitHub-Login) am Authentik-Benutzer
+- Recht „Entwickelt Apps“ in Eagle-AI
 - Lesezugriff auf das Repo `adler-schiffe/claude-plugins`
 
 So meldest du es:

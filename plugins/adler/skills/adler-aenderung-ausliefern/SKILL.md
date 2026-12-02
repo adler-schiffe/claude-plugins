@@ -1,6 +1,6 @@
 ---
 name: adler-aenderung-ausliefern
-description: Liefert eine Änderung an einer App auf der Adler-Plattform aus, mit Spec und Plan, Branch, kleinen Conventional Commits, Prüfungen, Pull Request, Copilot-Kommentaren, Felix' Freigabe und Kontrolle per app_status. Verwenden, wenn eine Änderung fertig ist oder live gehen soll, z. B. „ausliefern“, „veröffentlichen“, „live stellen“, „deployen“, „Pull Request machen“, „PR erstellen“, „hochladen“, „Änderung fertig“.
+description: Liefert eine Änderung an einer App auf der Adler-Plattform aus, mit Spec und Plan, Branch, kleinen Conventional Commits, Prüfungen, Pull Request, KI-Review aus Eagle-AI (pr_status), Felix' Freigabe und Kontrolle per app_status. Verwenden, wenn eine Änderung fertig ist oder live gehen soll, z. B. „ausliefern“, „veröffentlichen“, „live stellen“, „deployen“, „Pull Request machen“, „PR erstellen“, „hochladen“, „Änderung fertig“.
 ---
 
 # Änderung ausliefern
@@ -75,20 +75,20 @@ gh pr create --reviewer FelixGaebler --title "feat: add booking form" --body "<w
 - Im Body kurz beschreiben, was sich ändert. Migrationen mit `DROP`, Typänderung oder `NOT NULL` ohne Default begründen. Chart-Änderungen begründen.
 - Gib dem Kollegen den Link zum PR.
 
-## 5. Copilot-Kommentare abarbeiten
+## 5. KI-Review und Checks abarbeiten
 
-Copilot reviewt automatisch. Nach ein paar Minuten:
+Eagle-AI prüft jeden neuen Stand des PR mit einer KI und schreibt das Ergebnis als Kommentar in den PR (blockierende Befunde und Hinweise). Nach ein paar Minuten Werkzeug `pr_status` mit `app` = App-Name (und `nummer` = PR-Nummer) aufrufen, dazu:
 
 ```sh
 gh pr view --comments
 gh pr checks
 ```
 
-Jeden Kommentar abarbeiten: beheben, committen, pushen. Oder im PR kurz begründen, warum nicht (`gh pr comment --body "…"`). Fehlgeschlagene Checks ebenso beheben.
+Jeden **blockierenden** Befund beheben, committen, pushen; danach prüft Eagle-AI den neuen Stand erneut. Hinweise abwägen, ggf. im PR kurz begründen (`gh pr comment --body "…"`). Kommentare von Copilot, falls vorhanden, ebenso. Fehlgeschlagene Checks beheben.
 
 ## 6. Auf Felix warten
 
-Felix genehmigt und mergt. **Nicht selbst mergen**, auch wenn es technisch ginge. Der Kollege muss Felix nicht extra anschreiben. Stand prüfen:
+Felix entscheidet in Eagle-AI: mergen oder Änderungen anfordern. **Nicht selbst mergen**, auch wenn es technisch ginge. Der Kollege muss Felix nicht extra anschreiben. Stand prüfen mit `pr_status` oder:
 
 ```sh
 gh pr view --json state,reviewDecision

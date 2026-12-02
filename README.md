@@ -1,26 +1,26 @@
 # claude-plugins (Adler-Schiffe)
 
-Marketplace `adler-schiffe` mit dem Plugin `adler`. Das Plugin verbindet Claude Code mit der Adler-Plattform (MCP-Endpunkt `https://platform.app.adler-schiffe.de/mcp`) und bringt Anleitungen (Skills) für Kollegen mit. Apps gibt es für zwei Unternehmen: Adler-Schiffe (`<app>.app.adler-schiffe.de`) und SVG Busreisen (`<app>.app.svg-busreisen.de`); `adler-neue-app` fragt danach.
+Marketplace `adler-schiffe` mit dem Plugin `adler`. Das Plugin verbindet Claude Code mit der Plattform in Eagle-AI (MCP-Endpunkt `https://adler-ai.app.adler-schiffe.de/api/platform/mcp`, Anmeldung per OAuth) und bringt Anleitungen (Skills) für Kollegen mit. Apps gibt es für zwei Unternehmen: Adler-Schiffe (`<app>.app.adler-schiffe.de`) und SVG Busreisen (`<app>.app.svg-busreisen.de`); `adler-neue-app` fragt danach.
 
 ## Installation für Kollegen
 
-Die Schritt-für-Schritt-Anleitung steht im Handbuch: <https://platform.app.adler-schiffe.de/handbook/setup>. Kurz:
+Die Anleitung steht in Eagle-AI unter Platform › Claude (`https://adler-ai.app.adler-schiffe.de/platform/mcp`). Kurz:
 
-1. Token erzeugen: <https://platform.app.adler-schiffe.de/tokens> (Login mit Authentik, Gruppe `platform_developer`). Er wird nur einmal angezeigt.
+1. In Eagle-AI braucht der Kollege das Recht „Entwickelt Apps“ (vergibt Felix).
 2. In Claude Code:
    ```text
    /plugin marketplace add adler-schiffe/claude-plugins
    /plugin install adler@adler-schiffe
    ```
-   Claude Code fragt nach dem **MCP-Token** (verdecktes Feld): einfügen, Enter. Der Token liegt danach im sicheren Speicher des Betriebssystems, nicht in einer Datei.
-3. Claude Code neu starten (`/exit`, dann `claude`) und sagen: „Richte mich für die Adler-Plattform ein.“ Der Skill `adler-onboarding` installiert Git, GitHub CLI, Bun und Docker, verbindet GitHub und prüft die MCP-Verbindung.
+3. Claude Code neu starten (`/exit`, dann `claude`), `/mcp` tippen, `plugin:adler:adler` wählen, „Authenticate“: Anmeldung im Browser mit dem Adler-Login, zustimmen.
+4. Sagen: „Richte mich für die Adler-Plattform ein.“ Der Skill `adler-onboarding` installiert Git, GitHub CLI, Bun und Docker, verbindet GitHub und prüft die MCP-Verbindung.
 
-Token ersetzen (verloren, gelöscht, 401): neuen Token unter `/tokens` erzeugen, in Claude Code `/plugin configure adler@adler-schiffe` tippen und einfügen. Den Token nie in den Chat kopieren, nie teilen oder in ein Repo schreiben.
+Kein Token mehr: Die alten Tokens der Plattform `platform.app.adler-schiffe.de` werden nicht mehr gebraucht. Wer das Plugin schon hat: `/plugin marketplace update adler-schiffe`, Neustart, dann Schritt 3.
 
 ## Inhalt
 
 - `.claude-plugin/marketplace.json`: Marketplace-Katalog
-- `plugins/adler/.mcp.json`: HTTP-MCP-Server `adler`, Token aus der Plugin-Einstellung `mcp_token` (`userConfig` in `plugin.json`)
+- `plugins/adler/.mcp.json`: HTTP-MCP-Server `adler` (Plattform in Eagle-AI, OAuth)
 - `plugins/adler/skills/`: `adler-onboarding`, `adler-neue-app`, `adler-aenderung-ausliefern`, `adler-problem`
 
 ## Test
@@ -36,7 +36,7 @@ claude plugin validate plugins/adler
 
 ## Hinweis an Felix: Sichtbarkeit des Repos
 
-Die Org-Basisrechte sind „No permission“. Kollegen können dieses Repo nur hinzufügen, wenn sie es lesen dürfen. Entweder das Repo öffentlich machen (es enthält keine Secrets, nur den Token-Platzhalter `${user_config.mcp_token}`) oder dem Kollegen-Team Lesezugriff geben.
+Die Org-Basisrechte sind „No permission“. Kollegen können dieses Repo nur hinzufügen, wenn sie es lesen dürfen. Entweder das Repo öffentlich machen (es enthält keine Secrets) oder dem Kollegen-Team Lesezugriff geben.
 
 ## Hinweis an Felix: Schutz von `main`
 
