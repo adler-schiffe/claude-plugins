@@ -1,15 +1,8 @@
 {
   "name": "adler",
-  "version": "0.5.0",
-  "description": "Verbindung zur Adler-Plattform und Anleitungen für Kollegen",
-  "author": { "name": "Adler-Schiffe" },
-  "userConfig": {
-    "mcp_token": {
-      "type": "string",
-      "title": "MCP-Token",
-      "description": "Dein persönlicher Token für die Adler-Plattform. Erzeugen unter https://platform.app.adler-schiffe.de/tokens (wird nur einmal angezeigt).",
-      "required": true,
-      "sensitive": true
-    }
+  "version": "0.6.0",
+  "description": "Verbindung zur Plattform in Eagle-AI und Anleitungen für Kollegen",
+  "author": {
+    "name": "Adler-Schiffe"
   }
 }

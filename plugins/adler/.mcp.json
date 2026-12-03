@@ -2,10 +2,7 @@
   "mcpServers": {
     "adler": {
       "type": "http",
-      "url": "https://platform.app.adler-schiffe.de/mcp",
-      "headers": {
-        "Authorization": "Bearer ${user_config.mcp_token}"
-      }
+      "url": "https://adler-ai.app.adler-schiffe.de/api/platform/mcp"
     }
   }
 }

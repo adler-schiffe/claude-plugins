@@ -28,18 +28,14 @@ describe("plugin", () => {
     expect(manifest.name).toBe("adler");
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
-  test("mcp_token is a required, sensitive user option", () => {
-    const o = manifest.userConfig?.mcp_token;
-    expect(o?.type).toBe("string");
-    expect(o?.required).toBe(true);
-    expect(o?.sensitive).toBe(true);
-    expect(o?.description).toContain("https://platform.app.adler-schiffe.de/tokens");
+  test("no token setting: the server signs in with OAuth", () => {
+    expect(manifest.userConfig).toBeUndefined();
   });
   test(".mcp.json server adler", () => {
     const s = readJson("plugins/adler/.mcp.json").mcpServers.adler;
     expect(s.type).toBe("http");
-    expect(s.url).toBe("https://platform.app.adler-schiffe.de/mcp");
-    expect(s.headers.Authorization).toBe("Bearer ${user_config.mcp_token}");
+    expect(s.url).toBe("https://adler-ai.app.adler-schiffe.de/api/platform/mcp");
+    expect(s.headers).toBeUndefined();
   });
 });
 
