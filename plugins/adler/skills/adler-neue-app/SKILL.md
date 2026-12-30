@@ -24,7 +24,7 @@ Frag die Punkte einzeln und in einfachen Worten. Mach Vorschläge, der Kollege e
    - `name`: `[A-Z][A-Z0-9_]*`, z. B. `SMTP_PASS`
    - `beschreibung`: wofür, 1 bis 500 Zeichen
 
-   Nicht erlaubt (setzt die Plattform selbst): `DATABASE_URL`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `SESSION_SECRET`, `APP_URL`, `PORT`. Frag nie nach dem Wert eines Schlüssels. Den Wert trägt Felix später in Eagle-AI ein.
+   Nicht erlaubt (setzt die Plattform selbst): `DATABASE_URL`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `SESSION_SECRET`, `APP_URL`, `PORT`. Frag nie nach dem Wert eines Schlüssels. Den Wert trägt der Kollege nach der Freigabe selbst in Eagle-AI ein (Plattform-Apps → App → Reiter „Schlüssel“ → „Setzen“), nie im Chat.
 7. **Unternehmen** (`domain`): Frag, wenn es aus dem Gespräch nicht klar ist: „Für welches Unternehmen baust du die App, Adler-Schiffe oder SVG Busreisen?“ Nicht aus der Person oder dem App-Namen raten (z. B. `svg-sonderfahrten` kann trotzdem eine Adler-App sein).
    - Adler-Schiffe: `adler`, Adresse `<name>.app.adler-schiffe.de`, Login über `auth.app.adler-schiffe.de`
    - SVG Busreisen: `svg`, Adresse `<name>.app.svg-busreisen.de`, Login über `auth.app.svg-busreisen.de`
@@ -67,7 +67,7 @@ Sag dem Kollegen in einfachen Worten:
    gh repo clone adler-schiffe/<name>
    ```
 3. **Die App läuft erst nach dem ersten Merge, der einen Release auslöst**, also mit PR-Titel und Commit-Nachricht vom Typ `feat:` oder `fix:` (auch `perf`, `refactor`, `revert`). Ein PR mit `docs:` oder `chore:` deployt nichts. Bis dahin zeigt `app_status` „noch nicht deployt“. Das ist normal.
-4. Fehlende Schlüssel trägt Felix in Eagle-AI ein. Bis dahin meldet `app_status` „wartet auf Schlüssel“.
+4. Fehlende Schlüssel trägt der Kollege selbst in Eagle-AI ein: Plattform-Apps → App → Reiter „Schlüssel“ → „Setzen“. Bis dahin meldet `app_status` „wartet auf Schlüssel“.
 5. Die App ist später unter der Adresse aus der Antwort erreichbar (Adler: `.app.adler-schiffe.de`, SVG: `.app.svg-busreisen.de`). Nenne sie dem Kollegen.
 6. Im neuen Repo zuerst `AGENTS.md` lesen. Dort steht, wie die App aufgebaut ist und wie man lokal startet.
 7. **Erst planen, dann bauen:** Bevor Code entsteht, gemeinsam klären, was die App können soll, und das als Spec in `docs/superpowers/specs/` festhalten, danach den Plan in `docs/superpowers/plans/` (Skills `superpowers:brainstorming` und `superpowers:writing-plans`, falls installiert). Details im Skill `adler-aenderung-ausliefern`, Schritt 0.
